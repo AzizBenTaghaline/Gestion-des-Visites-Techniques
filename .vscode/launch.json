@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-GestionVisitesApplication<gestion-visites>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.ecole.gestionvisites.GestionVisitesApplication",
+            "projectName": "gestion-visites",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
