@@ -59,25 +59,26 @@ public class CompteRenduService {
         // current authenticated user
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Utilisateur user = utilisateurRepository.findByEmail(email)
-            .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé: " + email));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé: " + email));
 
         boolean isParticipant = (visite.getEncadrant() != null && visite.getEncadrant().getId().equals(user.getId()))
-            || (visite.getEtudiants() != null && visite.getEtudiants().stream().anyMatch(e -> e.getId().equals(user.getId())));
+                || (visite.getEtudiants() != null
+                        && visite.getEtudiants().stream().anyMatch(e -> e.getId().equals(user.getId())));
 
         if (!isParticipant) {
             throw new AccessDeniedException("Vous n'êtes pas autorisé à créer un compte-rendu pour cette visite.");
         }
 
         CompteRendu cr = CompteRendu.builder()
-            .visite(visite)
-            .auteur(user.getNom() + " " + user.getPrenom())
-            .contenu(request.getContenu())
-            .documents(request.getDocuments() != null ? request.getDocuments() : new ArrayList<>())
-            .photos(request.getPhotos() != null ? request.getPhotos() : new ArrayList<>())
-            .commentaires(request.getCommentaires())
-            .dateCreation(LocalDateTime.now())
-            .statut(StatutCompteRendu.BROUILLON)
-            .build();
+                .visite(visite)
+                .auteur(user.getNom() + " " + user.getPrenom())
+                .contenu(request.getContenu())
+                .documents(request.getDocuments() != null ? request.getDocuments() : new ArrayList<>())
+                .photos(request.getPhotos() != null ? request.getPhotos() : new ArrayList<>())
+                .commentaires(request.getCommentaires())
+                .dateCreation(LocalDateTime.now())
+                .statut(StatutCompteRendu.BROUILLON)
+                .build();
 
         CompteRenduResponse response = toResponse(compteRenduRepository.save(cr));
         mongoSyncService.upsert(ENTITY_TYPE, response.getId(), response);
@@ -88,8 +89,10 @@ public class CompteRenduService {
         CompteRendu cr = findOrThrow(id);
         cr.setContenu(request.getContenu());
         cr.setCommentaires(request.getCommentaires());
-        if (request.getDocuments() != null) cr.setDocuments(request.getDocuments());
-        if (request.getPhotos() != null) cr.setPhotos(request.getPhotos());
+        if (request.getDocuments() != null)
+            cr.setDocuments(request.getDocuments());
+        if (request.getPhotos() != null)
+            cr.setPhotos(request.getPhotos());
         CompteRenduResponse response = toResponse(compteRenduRepository.save(cr));
         mongoSyncService.upsert(ENTITY_TYPE, response.getId(), response);
         return response;

@@ -41,13 +41,13 @@ public class VisiteService {
         // Get the current user from the security context
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String currentUserEmail = auth.getName();
-        
+
         Utilisateur currentUser = utilisateurRepository.findByEmail(currentUserEmail)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Utilisateur non trouvé avec l'email: " + currentUserEmail));
-        
+
         List<Visite> visites;
-        
+
         // Filter based on role
         if (currentUser.getRole() == Role.ADMIN) {
             // Admin sees all visites
@@ -59,7 +59,7 @@ public class VisiteService {
             // Etudiant sees only their assigned visites
             visites = visiteRepository.findByEtudiantsContaining(currentUser);
         }
-        
+
         return visites.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
@@ -70,13 +70,13 @@ public class VisiteService {
     public List<VisiteResponse> getByStatut(StatutVisite statut) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String currentUserEmail = auth.getName();
-        
+
         Utilisateur currentUser = utilisateurRepository.findByEmail(currentUserEmail)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Utilisateur non trouvé avec l'email: " + currentUserEmail));
-        
+
         List<Visite> visites;
-        
+
         if (currentUser.getRole() == Role.ADMIN) {
             visites = visiteRepository.findByStatut(statut);
         } else if (currentUser.getRole() == Role.ENCADRANT) {
@@ -90,20 +90,20 @@ public class VisiteService {
                     .filter(v -> v.getStatut() == statut)
                     .collect(Collectors.toList());
         }
-        
+
         return visites.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
     public List<VisiteResponse> getUpcoming() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String currentUserEmail = auth.getName();
-        
+
         Utilisateur currentUser = utilisateurRepository.findByEmail(currentUserEmail)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Utilisateur non trouvé avec l'email: " + currentUserEmail));
-        
+
         List<Visite> visites;
-        
+
         if (currentUser.getRole() == Role.ADMIN) {
             visites = visiteRepository.findUpcomingVisites();
         } else if (currentUser.getRole() == Role.ENCADRANT) {
@@ -117,7 +117,7 @@ public class VisiteService {
                     .filter(v -> v.getStatut() == StatutVisite.PLANIFIEE)
                     .collect(Collectors.toList());
         }
-        
+
         return visites.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
@@ -135,9 +135,9 @@ public class VisiteService {
                 .nombreParticipants(request.getNombreParticipants())
                 .transport(request.getTransport())
                 .pointDepart(request.getPointDepart())
-            .materiel(request.getMateriel() != null ? request.getMateriel() : new ArrayList<>())
-            .coutEstime(request.getCoutEstime())
-            .statut(StatutVisite.PLANIFIEE);
+                .materiel(request.getMateriel() != null ? request.getMateriel() : new ArrayList<>())
+                .coutEstime(request.getCoutEstime())
+                .statut(StatutVisite.PLANIFIEE);
 
         // set encadrant if provided
         if (request.getEncadrantId() != null) {
@@ -196,7 +196,8 @@ public class VisiteService {
                     .collect(Collectors.toList());
             visite.setEtudiants(etudiants);
         }
-        if (request.getMateriel() != null) visite.setMateriel(request.getMateriel());
+        if (request.getMateriel() != null)
+            visite.setMateriel(request.getMateriel());
         visite.setCoutEstime(request.getCoutEstime());
 
         VisiteResponse response = toResponse(visiteRepository.save(visite));
@@ -238,9 +239,15 @@ public class VisiteService {
                 .transport(v.getTransport())
                 .pointDepart(v.getPointDepart())
                 .encadrantId(v.getEncadrant() != null ? v.getEncadrant().getId() : null)
-                .encadrantNom(v.getEncadrant() != null ? v.getEncadrant().getNom() + " " + v.getEncadrant().getPrenom() : null)
-                .etudiantIds(v.getEtudiants() != null ? v.getEtudiants().stream().map(com.ecole.gestionvisites.entity.Utilisateur::getId).collect(Collectors.toList()) : new ArrayList<>())
-                .etudiantNoms(v.getEtudiants() != null ? v.getEtudiants().stream().map(e -> e.getNom() + " " + e.getPrenom()).collect(Collectors.toList()) : new ArrayList<>())
+                .encadrantNom(v.getEncadrant() != null ? v.getEncadrant().getNom() + " " + v.getEncadrant().getPrenom()
+                        : null)
+                .etudiantIds(
+                        v.getEtudiants() != null
+                                ? v.getEtudiants().stream().map(com.ecole.gestionvisites.entity.Utilisateur::getId)
+                                        .collect(Collectors.toList())
+                                : new ArrayList<>())
+                .etudiantNoms(v.getEtudiants() != null ? v.getEtudiants().stream()
+                        .map(e -> e.getNom() + " " + e.getPrenom()).collect(Collectors.toList()) : new ArrayList<>())
                 .materiel(v.getMateriel())
                 .coutEstime(v.getCoutEstime())
                 .build();

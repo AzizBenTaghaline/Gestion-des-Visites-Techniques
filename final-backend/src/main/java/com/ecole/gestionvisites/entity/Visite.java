@@ -43,20 +43,17 @@ public class Visite {
     private String transport;
     private String pointDepart;
 
-        @ManyToOne(fetch = FetchType.LAZY)
-        @JoinColumn(name = "encadrant_id")
-        private Utilisateur encadrant;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "encadrant_id")
+    private Utilisateur encadrant;
 
-        @ManyToMany(fetch = FetchType.LAZY)
-        @JoinTable(name = "visite_etudiants",
-            joinColumns = @JoinColumn(name = "visite_id"),
-            inverseJoinColumns = @JoinColumn(name = "etudiant_id"))
-        @Builder.Default
-        private List<Utilisateur> etudiants = new ArrayList<>();
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "visite_etudiants", joinColumns = @JoinColumn(name = "visite_id"), inverseJoinColumns = @JoinColumn(name = "etudiant_id"))
+    @Builder.Default
+    private List<Utilisateur> etudiants = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "visite_materiel",
-                     joinColumns = @JoinColumn(name = "visite_id"))
+    @CollectionTable(name = "visite_materiel", joinColumns = @JoinColumn(name = "visite_id"))
     @Column(name = "item")
     @Builder.Default
     private List<String> materiel = new ArrayList<>();

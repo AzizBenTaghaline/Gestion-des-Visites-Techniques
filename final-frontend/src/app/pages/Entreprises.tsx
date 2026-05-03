@@ -99,10 +99,10 @@ export default function Entreprises() {
     : mockEntreprises.map((e) => ({ ...e, statut: e.statut as StatutDisplay }));
 
   const departements = [
-    'informatique',
-    'mecantronique',
-    'infotronique',
-    'mecanique',
+    "informatique",
+    "mecantronique",
+    "infotronique",
+    "mecanique",
   ];
 
   const filtered = entreprises.filter((e) => {
@@ -326,7 +326,10 @@ export default function Entreprises() {
                     <SelectItem value="refusée">Refusée</SelectItem>
                   </SelectContent>
                 </Select>
-                <Select value={filterDepartement} onValueChange={setFilterDepartement}>
+                <Select
+                  value={filterDepartement}
+                  onValueChange={setFilterDepartement}
+                >
                   <SelectTrigger className="w-full lg:w-[200px]">
                     <SelectValue placeholder="Département" />
                   </SelectTrigger>
@@ -520,7 +523,9 @@ export default function Entreprises() {
             <DialogTitle className="text-xl">
               {selectedEntreprise?.nom}
             </DialogTitle>
-            <DialogDescription>{selectedEntreprise?.departement}</DialogDescription>
+            <DialogDescription>
+              {selectedEntreprise?.departement}
+            </DialogDescription>
           </DialogHeader>
           {selectedEntreprise && (
             <div className="space-y-4">
@@ -655,7 +660,12 @@ export default function Entreprises() {
             </div>
             <div className="space-y-2">
               <Label>Département *</Label>
-              <Select value={createForm.departement} onValueChange={(v) => setCreateForm((f) => ({ ...f, departement: v }))}>
+              <Select
+                value={createForm.departement}
+                onValueChange={(v) =>
+                  setCreateForm((f) => ({ ...f, departement: v }))
+                }
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Département" />
                 </SelectTrigger>
@@ -726,7 +736,9 @@ export default function Entreprises() {
             </Button>
             <Button
               onClick={handleCreateEntreprise}
-              disabled={actionLoading || !createForm.nom || !createForm.departement}
+              disabled={
+                actionLoading || !createForm.nom || !createForm.departement
+              }
             >
               {actionLoading && (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />

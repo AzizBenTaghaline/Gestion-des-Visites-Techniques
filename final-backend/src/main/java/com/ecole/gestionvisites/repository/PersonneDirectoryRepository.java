@@ -9,6 +9,8 @@ import java.util.Optional;
 
 public interface PersonneDirectoryRepository extends MongoRepository<PersonneDirectory, String> {
     List<PersonneDirectory> findByRoleAndActifTrue(Role role);
+
     List<PersonneDirectory> findByActifTrue();
+
     Optional<PersonneDirectory> findByEmail(String email);
 }

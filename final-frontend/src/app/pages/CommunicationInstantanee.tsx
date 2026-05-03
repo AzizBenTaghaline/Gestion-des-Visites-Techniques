@@ -1,17 +1,23 @@
-import { useState } from 'react';
-import { AlertCircle, Send, Clock, MapPin } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Textarea } from '../components/ui/textarea';
-import { Label } from '../components/ui/label';
+import { useState } from "react";
+import { AlertCircle, Send, Clock, MapPin } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import { Button } from "../components/ui/button";
+import { Badge } from "../components/ui/badge";
+import { Textarea } from "../components/ui/textarea";
+import { Label } from "../components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '../components/ui/select';
+} from "../components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -19,16 +25,16 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from '../components/ui/dialog';
-import { mockVisites } from '../data/mockData';
-import { useApp } from '../context/AppContext';
-import { visitesApi, VisiteResponse } from '../api/apiService';
-import { useApiData } from '../api/useApiData';
-import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
+} from "../components/ui/dialog";
+import { mockVisites } from "../data/mockData";
+import { useApp } from "../context/AppContext";
+import { visitesApi, VisiteResponse } from "../api/apiService";
+import { useApiData } from "../api/useApiData";
+import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 
 interface InstantMessage {
   id: string;
-  type: 'info' | 'changement' | 'urgence';
+  type: "info" | "changement" | "urgence";
   message: string;
   date: string;
   auteur: string;
@@ -36,9 +42,11 @@ interface InstantMessage {
 
 export default function CommunicationInstantanee() {
   const { role, useApi } = useApp();
-  const [selectedVisiteId, setSelectedVisiteId] = useState<string>('');
+  const [selectedVisiteId, setSelectedVisiteId] = useState<string>("");
   const [isNewMessageOpen, setIsNewMessageOpen] = useState(false);
-  const [messageType, setMessageType] = useState<'info' | 'changement' | 'urgence'>('info');
+  const [messageType, setMessageType] = useState<
+    "info" | "changement" | "urgence"
+  >("info");
 
   const { data: apiVisites } = useApiData(
     visitesApi.getAll,
@@ -46,8 +54,16 @@ export default function CommunicationInstantanee() {
   );
 
   const visites = useApi
-    ? apiVisites.map((v) => ({ id: String(v.id), entrepriseNom: v.entrepriseNom, date: v.date }))
-    : mockVisites.map((v) => ({ id: v.id, entrepriseNom: v.entreprise, date: v.date }));
+    ? apiVisites.map((v) => ({
+        id: String(v.id),
+        entrepriseNom: v.entrepriseNom,
+        date: v.date,
+      }))
+    : mockVisites.map((v) => ({
+        id: v.id,
+        entrepriseNom: v.entreprise,
+        date: v.date,
+      }));
 
   // Set initial selected visite when visites load
   if (!selectedVisiteId && visites.length > 0) {
@@ -57,64 +73,71 @@ export default function CommunicationInstantanee() {
   // Mock instant messages
   const [messages] = useState<InstantMessage[]>([
     {
-      id: '1',
-      type: 'info',
-      message: 'Nous sommes arrivés sur site. La visite commence dans 10 minutes.',
-      date: '2026-02-16T09:20:00',
-      auteur: 'Dr. Laurent Blanc'
+      id: "1",
+      type: "info",
+      message:
+        "Nous sommes arrivés sur site. La visite commence dans 10 minutes.",
+      date: "2026-02-16T09:20:00",
+      auteur: "Dr. Laurent Blanc",
     },
     {
-      id: '2',
-      type: 'changement',
-      message: 'Modification du programme : la visite de l\'atelier 2 est avancée à 11h00 au lieu de 14h00.',
-      date: '2026-02-16T10:30:00',
-      auteur: 'Prof. Anne Rousseau'
+      id: "2",
+      type: "changement",
+      message:
+        "Modification du programme : la visite de l'atelier 2 est avancée à 11h00 au lieu de 14h00.",
+      date: "2026-02-16T10:30:00",
+      auteur: "Prof. Anne Rousseau",
     },
     {
-      id: '3',
-      type: 'info',
-      message: 'Pause déjeuner à la cantine de l\'entreprise. Rendez-vous à 13h30 pour la reprise.',
-      date: '2026-02-16T12:00:00',
-      auteur: 'Dr. Laurent Blanc'
+      id: "3",
+      type: "info",
+      message:
+        "Pause déjeuner à la cantine de l'entreprise. Rendez-vous à 13h30 pour la reprise.",
+      date: "2026-02-16T12:00:00",
+      auteur: "Dr. Laurent Blanc",
     },
     {
-      id: '4',
-      type: 'urgence',
-      message: 'Léger retard prévu. Départ du site reporté à 16h30 au lieu de 16h00.',
-      date: '2026-02-16T15:45:00',
-      auteur: 'Prof. Anne Rousseau'
-    }
+      id: "4",
+      type: "urgence",
+      message:
+        "Léger retard prévu. Départ du site reporté à 16h30 au lieu de 16h00.",
+      date: "2026-02-16T15:45:00",
+      auteur: "Prof. Anne Rousseau",
+    },
   ]);
 
-  const selectedVisite = visites.find(v => v.id === selectedVisiteId);
-  
-  const canSendMessages = role === 'admin' || role === 'encadrant';
+  const selectedVisite = visites.find((v) => v.id === selectedVisiteId);
 
-  const getTypeColor = (type: InstantMessage['type']) => {
+  const canSendMessages = role === "admin" || role === "encadrant";
+
+  const getTypeColor = (type: InstantMessage["type"]) => {
     switch (type) {
-      case 'info':
-        return 'bg-blue-100 text-blue-800 border-blue-300';
-      case 'changement':
-        return 'bg-amber-100 text-amber-800 border-amber-300';
-      case 'urgence':
-        return 'bg-red-100 text-red-800 border-red-300';
+      case "info":
+        return "bg-blue-100 text-blue-800 border-blue-300";
+      case "changement":
+        return "bg-amber-100 text-amber-800 border-amber-300";
+      case "urgence":
+        return "bg-red-100 text-red-800 border-red-300";
     }
   };
 
-  const getTypeIcon = (type: InstantMessage['type']) => {
+  const getTypeIcon = (type: InstantMessage["type"]) => {
     switch (type) {
-      case 'urgence':
+      case "urgence":
         return <AlertCircle className="w-5 h-5" />;
-      case 'changement':
+      case "changement":
         return <Clock className="w-5 h-5" />;
-      case 'info':
+      case "info":
         return <MapPin className="w-5 h-5" />;
     }
   };
 
   const formatTime = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   return (
@@ -122,7 +145,9 @@ export default function CommunicationInstantanee() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Communication instantanée</h1>
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Communication instantanée
+          </h1>
           <p className="text-slate-500 mt-1">
             Messages urgents et mises à jour en temps réel
           </p>
@@ -142,7 +167,10 @@ export default function CommunicationInstantanee() {
             <label className="text-sm font-medium text-slate-900 flex-shrink-0">
               Visite :
             </label>
-            <Select value={selectedVisiteId} onValueChange={setSelectedVisiteId}>
+            <Select
+              value={selectedVisiteId}
+              onValueChange={setSelectedVisiteId}
+            >
               <SelectTrigger className="w-full sm:w-[400px]">
                 <SelectValue />
               </SelectTrigger>
@@ -161,7 +189,7 @@ export default function CommunicationInstantanee() {
       {selectedVisite && (
         <>
           {/* Alert for Urgent Messages */}
-          {messages.some(m => m.type === 'urgence') && (
+          {messages.some((m) => m.type === "urgence") && (
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertTitle>Alerte urgente</AlertTitle>
@@ -183,7 +211,7 @@ export default function CommunicationInstantanee() {
               <CardHeader className="pb-3">
                 <CardDescription>Informations</CardDescription>
                 <CardTitle className="text-2xl text-blue-600">
-                  {messages.filter(m => m.type === 'info').length}
+                  {messages.filter((m) => m.type === "info").length}
                 </CardTitle>
               </CardHeader>
             </Card>
@@ -191,7 +219,7 @@ export default function CommunicationInstantanee() {
               <CardHeader className="pb-3">
                 <CardDescription>Messages urgents</CardDescription>
                 <CardTitle className="text-2xl text-red-600">
-                  {messages.filter(m => m.type === 'urgence').length}
+                  {messages.filter((m) => m.type === "urgence").length}
                 </CardTitle>
               </CardHeader>
             </Card>
@@ -213,9 +241,7 @@ export default function CommunicationInstantanee() {
                     className={`border-2 rounded-lg p-4 ${getTypeColor(message.type)}`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className="mt-0.5">
-                        {getTypeIcon(message.type)}
-                      </div>
+                      <div className="mt-0.5">{getTypeIcon(message.type)}</div>
                       <div className="flex-1">
                         <div className="flex items-start justify-between gap-4 mb-2">
                           <Badge variant="outline" className="text-xs">
@@ -225,8 +251,12 @@ export default function CommunicationInstantanee() {
                             {formatTime(message.date)}
                           </span>
                         </div>
-                        <p className="text-sm font-medium mb-2">{message.message}</p>
-                        <p className="text-xs opacity-75">Par {message.auteur}</p>
+                        <p className="text-sm font-medium mb-2">
+                          {message.message}
+                        </p>
+                        <p className="text-xs opacity-75">
+                          Par {message.auteur}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -247,7 +277,7 @@ export default function CommunicationInstantanee() {
                     variant="outline"
                     className="h-auto flex-col gap-2 p-4"
                     onClick={() => {
-                      setMessageType('info');
+                      setMessageType("info");
                       setIsNewMessageOpen(true);
                     }}
                   >
@@ -258,7 +288,7 @@ export default function CommunicationInstantanee() {
                     variant="outline"
                     className="h-auto flex-col gap-2 p-4"
                     onClick={() => {
-                      setMessageType('changement');
+                      setMessageType("changement");
                       setIsNewMessageOpen(true);
                     }}
                   >
@@ -269,7 +299,7 @@ export default function CommunicationInstantanee() {
                     variant="outline"
                     className="h-auto flex-col gap-2 p-4 border-red-300 hover:bg-red-50"
                     onClick={() => {
-                      setMessageType('urgence');
+                      setMessageType("urgence");
                       setIsNewMessageOpen(true);
                     }}
                   >
@@ -293,33 +323,39 @@ export default function CommunicationInstantanee() {
                 Message visible immédiatement par tous les participants
               </DialogDescription>
             </DialogHeader>
-            
+
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>Type de message</Label>
                 <div className="grid grid-cols-3 gap-2">
                   <Button
                     type="button"
-                    variant={messageType === 'info' ? 'default' : 'outline'}
+                    variant={messageType === "info" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setMessageType('info')}
+                    onClick={() => setMessageType("info")}
                   >
                     Info
                   </Button>
                   <Button
                     type="button"
-                    variant={messageType === 'changement' ? 'default' : 'outline'}
+                    variant={
+                      messageType === "changement" ? "default" : "outline"
+                    }
                     size="sm"
-                    onClick={() => setMessageType('changement')}
+                    onClick={() => setMessageType("changement")}
                   >
                     Changement
                   </Button>
                   <Button
                     type="button"
-                    variant={messageType === 'urgence' ? 'default' : 'outline'}
+                    variant={messageType === "urgence" ? "default" : "outline"}
                     size="sm"
-                    className={messageType === 'urgence' ? 'bg-red-600 hover:bg-red-700' : ''}
-                    onClick={() => setMessageType('urgence')}
+                    className={
+                      messageType === "urgence"
+                        ? "bg-red-600 hover:bg-red-700"
+                        : ""
+                    }
+                    onClick={() => setMessageType("urgence")}
                   >
                     Urgence
                   </Button>
@@ -340,12 +376,17 @@ export default function CommunicationInstantanee() {
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsNewMessageOpen(false)}>
+              <Button
+                variant="outline"
+                onClick={() => setIsNewMessageOpen(false)}
+              >
                 Annuler
               </Button>
-              <Button 
+              <Button
                 onClick={() => setIsNewMessageOpen(false)}
-                className={messageType === 'urgence' ? 'bg-red-600 hover:bg-red-700' : ''}
+                className={
+                  messageType === "urgence" ? "bg-red-600 hover:bg-red-700" : ""
+                }
               >
                 <Send className="w-4 h-4 mr-2" />
                 Envoyer

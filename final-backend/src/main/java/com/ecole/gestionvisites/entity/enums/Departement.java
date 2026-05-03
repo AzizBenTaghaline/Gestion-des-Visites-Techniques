@@ -22,10 +22,12 @@ public enum Departement {
 
     @JsonCreator
     public static Departement fromValue(String v) {
-        if (v == null) return null;
+        if (v == null)
+            return null;
         String s = v.trim().toLowerCase();
         for (Departement d : values()) {
-            if (d.value.equals(s) || d.name().equalsIgnoreCase(s)) return d;
+            if (d.value.equals(s) || d.name().equalsIgnoreCase(s))
+                return d;
         }
         throw new IllegalArgumentException("Unknown departement: " + v);
     }

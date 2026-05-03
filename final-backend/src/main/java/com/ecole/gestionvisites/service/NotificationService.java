@@ -57,7 +57,8 @@ public class NotificationService {
                 .message(request.getMessage())
                 .type(request.getType())
                 .destinataires(request.getDestinataires() != null
-                        ? request.getDestinataires() : new ArrayList<>())
+                        ? request.getDestinataires()
+                        : new ArrayList<>())
                 .visite(visite)
                 .date(LocalDateTime.now())
                 .build();

@@ -12,7 +12,9 @@ import java.util.List;
 @Repository
 public interface VisiteRepository extends JpaRepository<Visite, Long> {
     List<Visite> findByStatut(StatutVisite statut);
+
     List<Visite> findByEntrepriseId(Long entrepriseId);
+
     List<Visite> findByDateAfterOrderByDateAsc(LocalDate date);
 
     @Query("SELECT v FROM Visite v WHERE v.statut = 'PLANIFIEE' AND v.date > CURRENT_DATE ORDER BY v.date ASC")

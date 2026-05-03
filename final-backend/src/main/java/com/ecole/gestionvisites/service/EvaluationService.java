@@ -67,19 +67,21 @@ public class EvaluationService {
                         "Utilisateur non trouvé: " + request.getEtudiantId()));
 
         // verify etudiant is part of the visite
-        boolean isParticipant = visite.getEtudiants() != null && visite.getEtudiants().stream().anyMatch(e -> e.getId().equals(etudiant.getId()));
+        boolean isParticipant = visite.getEtudiants() != null
+                && visite.getEtudiants().stream().anyMatch(e -> e.getId().equals(etudiant.getId()));
         if (!isParticipant) {
             throw new AccessDeniedException("L'étudiant n'est pas affecté à cette visite.");
         }
 
-        // check caller: must be admin, the encadrant of the visite, or the etudiant themself
+        // check caller: must be admin, the encadrant of the visite, or the etudiant
+        // themself
         String callerEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         Utilisateur caller = utilisateurRepository.findByEmail(callerEmail)
-            .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé: " + callerEmail));
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé: " + callerEmail));
 
         boolean allowed = caller.getRole().name().equals("ADMIN")
-            || (visite.getEncadrant() != null && visite.getEncadrant().getId().equals(caller.getId()))
-            || caller.getId().equals(etudiant.getId());
+                || (visite.getEncadrant() != null && visite.getEncadrant().getId().equals(caller.getId()))
+                || caller.getId().equals(etudiant.getId());
 
         if (!allowed) {
             throw new AccessDeniedException("Vous n'êtes pas autorisé à noter cette visite.");

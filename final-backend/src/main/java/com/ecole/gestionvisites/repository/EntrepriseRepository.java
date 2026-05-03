@@ -10,7 +10,10 @@ import com.ecole.gestionvisites.entity.enums.Departement;
 @Repository
 public interface EntrepriseRepository extends JpaRepository<Entreprise, Long> {
     List<Entreprise> findByStatut(StatutEntreprise statut);
+
     List<Entreprise> findByDepartement(Departement departement);
+
     List<Entreprise> findByNomContainingIgnoreCase(String nom);
+
     long countByStatut(StatutEntreprise statut);
 }

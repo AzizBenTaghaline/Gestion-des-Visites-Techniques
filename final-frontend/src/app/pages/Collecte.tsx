@@ -58,8 +58,16 @@ export default function Collecte() {
   );
 
   const visites = useApi
-    ? apiVisites.map((v) => ({ id: String(v.id), entrepriseNom: v.entrepriseNom, date: v.date }))
-    : mockVisites.map((v) => ({ id: v.id, entrepriseNom: v.entreprise, date: v.date }));
+    ? apiVisites.map((v) => ({
+        id: String(v.id),
+        entrepriseNom: v.entrepriseNom,
+        date: v.date,
+      }))
+    : mockVisites.map((v) => ({
+        id: v.id,
+        entrepriseNom: v.entreprise,
+        date: v.date,
+      }));
 
   // Set initial selected visite when visites load
   if (!selectedVisiteId && visites.length > 0) {

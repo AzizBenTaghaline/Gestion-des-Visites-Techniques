@@ -32,34 +32,33 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // ── CORS: use our CorsConfigurationSource bean ──────────────────
-            .cors(cors -> cors.configurationSource(corsConfig.corsConfigurationSource()))
-            // ── Disable CSRF (stateless JWT API) ────────────────────────────
-            .csrf(csrf -> csrf.disable())
-            // ── Stateless session ────────────────────────────────────────────
-            .sessionManagement(sm -> sm
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // ── Route permissions ────────────────────────────────────────────
-            .authorizeHttpRequests(auth -> auth
-                    // Public routes
-                    .requestMatchers("/api/auth/**").permitAll()
-                    .requestMatchers("/h2-console/**").permitAll()
-                    // OPTIONS preflight must be allowed (CORS)
-                    .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
-                    // Protected routes
-                    .requestMatchers("/api/entreprises/**").hasAnyRole("ADMIN", "ENCADRANT")
-                    .requestMatchers("/api/visites/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
-                    .requestMatchers("/api/activites/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
-                    .requestMatchers("/api/comptes-rendus/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
-                    .requestMatchers("/api/evaluations/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
-                    .requestMatchers("/api/notifications/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
+                // ── CORS: use our CorsConfigurationSource bean ──────────────────
+                .cors(cors -> cors.configurationSource(corsConfig.corsConfigurationSource()))
+                // ── Disable CSRF (stateless JWT API) ────────────────────────────
+                .csrf(csrf -> csrf.disable())
+                // ── Stateless session ────────────────────────────────────────────
+                .sessionManagement(sm -> sm
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // ── Route permissions ────────────────────────────────────────────
+                .authorizeHttpRequests(auth -> auth
+                        // Public routes
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()
+                        // OPTIONS preflight must be allowed (CORS)
+                        .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                        // Protected routes
+                        .requestMatchers("/api/entreprises/**").hasAnyRole("ADMIN", "ENCADRANT")
+                        .requestMatchers("/api/visites/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
+                        .requestMatchers("/api/activites/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
+                        .requestMatchers("/api/comptes-rendus/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
+                        .requestMatchers("/api/evaluations/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
+                        .requestMatchers("/api/notifications/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
                         .requestMatchers("/api/personnes/**").hasAnyRole("ADMIN", "ENCADRANT")
-                    .anyRequest().authenticated()
-            )
-            // ── H2 console (dev only) ─────────────────────────────────────────
-            .headers(h -> h.frameOptions(fo -> fo.disable()))
-            // ── JWT filter ───────────────────────────────────────────────────
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                        .anyRequest().authenticated())
+                // ── H2 console (dev only) ─────────────────────────────────────────
+                .headers(h -> h.frameOptions(fo -> fo.disable()))
+                // ── JWT filter ───────────────────────────────────────────────────
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

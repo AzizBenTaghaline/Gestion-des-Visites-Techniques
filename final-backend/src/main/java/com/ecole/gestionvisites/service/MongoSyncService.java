@@ -39,8 +39,9 @@ public class MongoSyncService {
             return;
         }
 
-        Map<String, Object> payload = objectMapper.convertValue(payloadSource, new TypeReference<Map<String, Object>>() {
-        });
+        Map<String, Object> payload = objectMapper.convertValue(payloadSource,
+                new TypeReference<Map<String, Object>>() {
+                });
 
         String key = buildKey(type, id);
         LocalDateTime now = LocalDateTime.now();
@@ -58,12 +59,13 @@ public class MongoSyncService {
                     .payload(payload)
                     .updatedAt(now)
                     .build());
-            case "NOTIFICATION" -> communicationNotificationMongoRepository.save(CommunicationNotificationMongo.builder()
-                    .id(key)
-                    .sourceId(String.valueOf(id))
-                    .payload(payload)
-                    .updatedAt(now)
-                    .build());
+            case "NOTIFICATION" ->
+                communicationNotificationMongoRepository.save(CommunicationNotificationMongo.builder()
+                        .id(key)
+                        .sourceId(String.valueOf(id))
+                        .payload(payload)
+                        .updatedAt(now)
+                        .build());
             case "COMPTE_RENDU" -> communicationCompteRenduMongoRepository.save(CommunicationCompteRenduMongo.builder()
                     .id(key)
                     .sourceId(String.valueOf(id))
