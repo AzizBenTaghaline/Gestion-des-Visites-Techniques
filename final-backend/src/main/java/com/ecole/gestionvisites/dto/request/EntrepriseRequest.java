@@ -9,8 +9,8 @@ public class EntrepriseRequest {
     @NotBlank(message = "Le nom est obligatoire")
     private String nom;
 
-    @NotBlank(message = "Le secteur est obligatoire")
-    private String secteur;
+    @NotBlank(message = "Le département est obligatoire")
+    private String departement;
 
     private String responsable;
 

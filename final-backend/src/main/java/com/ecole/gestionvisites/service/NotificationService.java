@@ -19,11 +19,16 @@ import java.util.stream.Collectors;
 @Service
 public class NotificationService {
 
+    private static final String ENTITY_TYPE = "NOTIFICATION";
+
     @Autowired
     private NotificationRepository notificationRepository;
 
     @Autowired
     private VisiteRepository visiteRepository;
+
+    @Autowired
+    private MongoSyncService mongoSyncService;
 
     public List<NotificationResponse> getAll() {
         return notificationRepository.findAll()
@@ -57,12 +62,15 @@ public class NotificationService {
                 .date(LocalDateTime.now())
                 .build();
 
-        return toResponse(notificationRepository.save(notification));
+        NotificationResponse response = toResponse(notificationRepository.save(notification));
+        mongoSyncService.upsert(ENTITY_TYPE, response.getId(), response);
+        return response;
     }
 
     public void delete(Long id) {
         findOrThrow(id);
         notificationRepository.deleteById(id);
+        mongoSyncService.remove(ENTITY_TYPE, id);
     }
 
     private Notification findOrThrow(Long id) {

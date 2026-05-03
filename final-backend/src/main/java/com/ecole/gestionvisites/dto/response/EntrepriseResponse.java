@@ -9,7 +9,7 @@ import lombok.Data;
 public class EntrepriseResponse {
     private Long id;
     private String nom;
-    private String secteur;
+    private String departement;
     private StatutEntreprise statut;
     private String responsable;
     private String email;

@@ -1,5 +1,6 @@
 package com.ecole.gestionvisites.repository;
 
+import com.ecole.gestionvisites.entity.Utilisateur;
 import com.ecole.gestionvisites.entity.Visite;
 import com.ecole.gestionvisites.entity.enums.StatutVisite;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,4 +19,10 @@ public interface VisiteRepository extends JpaRepository<Visite, Long> {
     List<Visite> findUpcomingVisites();
 
     long countByStatut(StatutVisite statut);
+
+    // Access control methods
+    List<Visite> findByEncadrant(Utilisateur encadrant);
+
+    @Query("SELECT DISTINCT v FROM Visite v WHERE :utilisateur MEMBER OF v.etudiants")
+    List<Visite> findByEtudiantsContaining(Utilisateur utilisateur);
 }

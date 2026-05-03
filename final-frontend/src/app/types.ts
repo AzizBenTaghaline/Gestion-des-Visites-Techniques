@@ -8,7 +8,7 @@ export type StatutVisite = 'planifiée' | 'en cours' | 'terminée' | 'annulée';
 export interface Entreprise {
   id: string;
   nom: string;
-  secteur: string;
+  departement: 'informatique' | 'mecantronique' | 'infotronique' | 'mecanique';
   statut: StatutEntreprise;
   responsable: string;
   email: string;
@@ -26,7 +26,11 @@ export interface Visite {
   lieu: string;
   description: string;
   statut: StatutVisite;
-  encadrants: string[];
+  encadrantId?: string;
+  encadrantNom?: string;
+  encadrants?: string[];
+  etudiantIds?: string[];
+  etudiantNoms?: string[];
   participants: number;
   transport: string;
   pointDepart: string;

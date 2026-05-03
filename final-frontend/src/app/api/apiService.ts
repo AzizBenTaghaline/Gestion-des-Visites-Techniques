@@ -2,7 +2,7 @@ import axios, { AxiosInstance, AxiosResponse } from 'axios';
 
 // ─── Base URL ────────────────────────────────────────────────────────────────
 // Change this to your Spring Boot server URL if different
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
+const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8083';
 
 // ─── Axios instance ──────────────────────────────────────────────────────────
 const api: AxiosInstance = axios.create({
@@ -50,7 +50,7 @@ export interface JwtResponse {
 export interface EntrepriseResponse {
   id: number;
   nom: string;
-  secteur: string;
+  departement: string;
   statut: 'VALIDEE' | 'EN_ATTENTE' | 'REFUSEE';
   responsable: string;
   email: string;
@@ -61,7 +61,7 @@ export interface EntrepriseResponse {
 
 export interface EntrepriseRequest {
   nom: string;
-  secteur: string;
+  departement: string;
   responsable?: string;
   email?: string;
   telephone?: string;
@@ -81,7 +81,10 @@ export interface VisiteResponse {
   nombreParticipants: number;
   transport: string;
   pointDepart: string;
-  encadrants: string[];
+  encadrantId?: number | null;
+  encadrantNom?: string | null;
+  etudiantIds?: number[];
+  etudiantNoms?: string[];
   materiel: string[];
   coutEstime: number;
 }
@@ -95,7 +98,8 @@ export interface VisiteRequest {
   nombreParticipants?: number;
   transport?: string;
   pointDepart?: string;
-  encadrants?: string[];
+  encadrantId?: number;
+  etudiantIds?: number[];
   materiel?: string[];
   coutEstime?: number;
 }
@@ -174,6 +178,14 @@ export interface NotificationRequest {
   type?: string;
   destinataires?: string[];
   visiteId?: number;
+}
+
+export interface PersonneResponse {
+  utilisateurId: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  role: 'ADMIN' | 'ENCADRANT' | 'ETUDIANT';
 }
 
 // ─── Auth API ─────────────────────────────────────────────────────────────────
@@ -347,6 +359,14 @@ export const notificationsApi = {
   },
   delete: async (id: number): Promise<void> => {
     await api.delete(`/api/notifications/${id}`);
+  },
+};
+
+export const personnesApi = {
+  getAll: async (role?: 'ENCADRANT' | 'ETUDIANT' | 'ADMIN'): Promise<PersonneResponse[]> => {
+    const query = role ? `?role=${role}` : '';
+    const res = await api.get<PersonneResponse[]>(`/api/personnes${query}`);
+    return res.data;
   },
 };
 

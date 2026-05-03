@@ -6,6 +6,7 @@ import lombok.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import com.ecole.gestionvisites.entity.Utilisateur;
 
 @Entity
 @Table(name = "visites")
@@ -42,12 +43,16 @@ public class Visite {
     private String transport;
     private String pointDepart;
 
-    @ElementCollection
-    @CollectionTable(name = "visite_encadrants",
-                     joinColumns = @JoinColumn(name = "visite_id"))
-    @Column(name = "encadrant")
-    @Builder.Default
-    private List<String> encadrants = new ArrayList<>();
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "encadrant_id")
+        private Utilisateur encadrant;
+
+        @ManyToMany(fetch = FetchType.LAZY)
+        @JoinTable(name = "visite_etudiants",
+            joinColumns = @JoinColumn(name = "visite_id"),
+            inverseJoinColumns = @JoinColumn(name = "etudiant_id"))
+        @Builder.Default
+        private List<Utilisateur> etudiants = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "visite_materiel",

@@ -2,7 +2,10 @@ package com.ecole.gestionvisites;
 
 import com.ecole.gestionvisites.entity.*;
 import com.ecole.gestionvisites.entity.enums.*;
+import com.ecole.gestionvisites.entity.enums.Departement;
 import com.ecole.gestionvisites.repository.*;
+import com.ecole.gestionvisites.document.PersonneDirectory;
+import com.ecole.gestionvisites.service.MongoSyncService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -11,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @SpringBootApplication
@@ -23,109 +27,179 @@ public class GestionVisitesApplication {
     @Bean
     public CommandLineRunner loadData(
             UtilisateurRepository utilisateurRepo,
+            PersonneDirectoryRepository personneDirectoryRepository,
             EntrepriseRepository entrepriseRepo,
             VisiteRepository visiteRepo,
             ActiviteRepository activiteRepo,
             NotificationRepository notificationRepo,
+            CompteRenduRepository compteRenduRepository,
+            EvaluationRepository evaluationRepository,
+            MongoSyncService mongoSyncService,
             PasswordEncoder encoder) {
 
         return args -> {
 
             // ===== UTILISATEURS =====
             Utilisateur admin = Utilisateur.builder()
-                    .nom("Admin").prenom("Système")
-                    .email("admin@ecole.fr")
+                    .nom("Admin").prenom("Tunisie")
+                    .email("admin@ecole.tn")
                     .motDePasse(encoder.encode("admin123"))
                     .role(Role.ADMIN).build();
 
             Utilisateur encadrant = Utilisateur.builder()
-                    .nom("Blanc").prenom("Laurent")
-                    .email("l.blanc@ecole.fr")
+                    .nom("Ben Ali").prenom("Amine")
+                    .email("amine.benali@ecole.tn")
+                    .motDePasse(encoder.encode("encadrant123"))
+                    .role(Role.ENCADRANT).build();
+
+            Utilisateur encadrant2 = Utilisateur.builder()
+                    .nom("Trabelsi").prenom("Nour")
+                    .email("nour.trabelsi@ecole.tn")
+                    .motDePasse(encoder.encode("encadrant123"))
+                    .role(Role.ENCADRANT).build();
+
+            Utilisateur encadrant3 = Utilisateur.builder()
+                    .nom("Gharbi").prenom("Hichem")
+                    .email("hichem.gharbi@ecole.tn")
                     .motDePasse(encoder.encode("encadrant123"))
                     .role(Role.ENCADRANT).build();
 
             Utilisateur etudiant1 = Utilisateur.builder()
-                    .nom("Martin").prenom("Sophie")
-                    .email("s.martin@ecole.fr")
+                    .nom("Jlassi").prenom("Salma")
+                    .email("salma.jlassi@ecole.tn")
                     .motDePasse(encoder.encode("etudiant123"))
                     .role(Role.ETUDIANT).build();
 
             Utilisateur etudiant2 = Utilisateur.builder()
-                    .nom("Dupont").prenom("Thomas")
-                    .email("t.dupont@ecole.fr")
+                    .nom("Masmoudi").prenom("Youssef")
+                    .email("youssef.masmoudi@ecole.tn")
                     .motDePasse(encoder.encode("etudiant123"))
                     .role(Role.ETUDIANT).build();
 
-            utilisateurRepo.saveAll(List.of(admin, encadrant, etudiant1, etudiant2));
+            Utilisateur etudiant3 = Utilisateur.builder()
+                    .nom("Chaari").prenom("Ala")
+                    .email("ala.chaari@ecole.tn")
+                    .motDePasse(encoder.encode("etudiant123"))
+                    .role(Role.ETUDIANT).build();
+
+            Utilisateur etudiant4 = Utilisateur.builder()
+                    .nom("Sassi").prenom("Mariem")
+                    .email("mariem.sassi@ecole.tn")
+                    .motDePasse(encoder.encode("etudiant123"))
+                    .role(Role.ETUDIANT).build();
+
+            Utilisateur etudiant5 = Utilisateur.builder()
+                    .nom("Bouzid").prenom("Ahmed")
+                    .email("ahmed.bouzid@ecole.tn")
+                    .motDePasse(encoder.encode("etudiant123"))
+                    .role(Role.ETUDIANT).build();
+
+            Utilisateur etudiant6 = Utilisateur.builder()
+                    .nom("Kefi").prenom("Lina")
+                    .email("lina.kefi@ecole.tn")
+                    .motDePasse(encoder.encode("etudiant123"))
+                    .role(Role.ETUDIANT).build();
+
+            List<Utilisateur> savedUsers = utilisateurRepo.saveAll(List.of(
+                    admin, encadrant, encadrant2, encadrant3,
+                    etudiant1, etudiant2, etudiant3, etudiant4, etudiant5, etudiant6
+            ));
+
+            if (personneDirectoryRepository.count() == 0) {
+                List<PersonneDirectory> personnes = new ArrayList<>();
+                for (Utilisateur u : savedUsers) {
+                    if (u.getRole() == Role.ENCADRANT || u.getRole() == Role.ETUDIANT) {
+                        personnes.add(PersonneDirectory.builder()
+                                .utilisateurId(u.getId())
+                                .nom(u.getNom())
+                                .prenom(u.getPrenom())
+                                .email(u.getEmail())
+                                .role(u.getRole())
+                                .actif(u.isActif())
+                                .build());
+                    }
+                }
+                personneDirectoryRepository.saveAll(personnes);
+            }
 
             // ===== ENTREPRISES =====
             Entreprise techno = Entreprise.builder()
-                    .nom("TechnoIndustrie SA")
-                    .secteur("Industrie 4.0")
+                    .nom("Mechatronic Tunisia")
+                    .departement(Departement.MECATRONIQUE)
                     .statut(StatutEntreprise.VALIDEE)
-                    .responsable("Jean Dupont")
-                    .email("contact@technoindustrie.fr")
-                    .telephone("+33 1 23 45 67 89")
-                    .adresse("12 Avenue de l'Innovation, 75001 Paris")
-                    .description("Leader européen en solutions d'automatisation industrielle")
+                    .responsable("Sami Ben Youssef")
+                    .email("contact@mechatronic.tn")
+                    .telephone("+216 71 230 110")
+                    .adresse("Zone industrielle, Ben Arous, Tunisie")
+                    .description("Solutions tunisiennes en automatisation et robotique")
                     .build();
 
             Entreprise biotech = Entreprise.builder()
-                    .nom("BioTech Labs")
-                    .secteur("Biotechnologie")
+                    .nom("Infotronique Sfax")
+                    .departement(Departement.INFOTRONIQUE)
                     .statut(StatutEntreprise.VALIDEE)
-                    .responsable("Marie Curie")
-                    .email("contact@biotechlabs.fr")
-                    .telephone("+33 4 56 78 90 12")
-                    .adresse("45 Rue de la Science, 69001 Lyon")
-                    .description("Laboratoire de recherche en biotechnologie médicale")
+                    .responsable("Hela Triki")
+                    .email("contact@infotronique-sfax.tn")
+                    .telephone("+216 74 401 222")
+                    .adresse("Route de l'aeroport km 4, Sfax, Tunisie")
+                    .description("Developpement de systemes embarques et IoT")
                     .build();
 
             Entreprise greenEnergy = Entreprise.builder()
-                    .nom("GreenEnergy Solutions")
-                    .secteur("Énergies Renouvelables")
+                    .nom("Smart Code Tunis")
+                    .departement(Departement.INFORMATIQUE)
                     .statut(StatutEntreprise.EN_ATTENTE)
-                    .responsable("Pierre Bernard")
-                    .email("info@greenenergy.fr")
-                    .telephone("+33 5 67 89 01 23")
-                    .adresse("8 Boulevard Solaire, 33000 Bordeaux")
-                    .description("Spécialiste en solutions d'énergie solaire et éolienne")
+                    .responsable("Riadh Karray")
+                    .email("info@smartcode.tn")
+                    .telephone("+216 70 155 333")
+                    .adresse("Les Berges du Lac 2, Tunis, Tunisie")
+                    .description("Edition logicielle et transformation digitale")
                     .build();
 
-            entrepriseRepo.saveAll(List.of(techno, biotech, greenEnergy));
+                        List<Entreprise> savedEntreprises = entrepriseRepo.saveAll(List.of(techno, biotech, greenEnergy));
+
+                        for (Entreprise e : savedEntreprises) {
+                                mongoSyncService.upsert("ENTREPRISE", e.getId(), e);
+                        }
 
             // ===== VISITES =====
             Visite visite1 = Visite.builder()
                     .entreprise(techno)
                     .date(LocalDate.of(2026, 5, 15))
-                    .horaire("09:00 - 16:00")
-                    .lieu("12 Avenue de l'Innovation, 75001 Paris")
-                    .description("Visite des ateliers de production robotique et lignes d'assemblage automatisées")
+                    .horaire("09:00 - 14:00")
+                    .lieu("Zone industrielle, Ben Arous")
+                    .description("Visite des chaines de production mecatroniques")
                     .statut(StatutVisite.PLANIFIEE)
                     .nombreParticipants(28)
-                    .transport("Bus scolaire")
-                    .pointDepart("École d'ingénieurs - Entrée principale")
-                    .encadrants(List.of("Dr. Laurent Blanc", "Prof. Anne Rousseau"))
-                    .materiel(List.of("EPI obligatoires", "Carnets de notes", "Appareils photo"))
-                    .coutEstime(450.0)
+                    .transport("Bus universitaire")
+                    .pointDepart("ENIT - Campus universitaire")
+                    .encadrant(encadrant)
+                    .etudiants(List.of(etudiant1, etudiant2, etudiant3))
+                    .materiel(List.of("Casque", "Carnet", "Badge visiteur"))
+                    .coutEstime(320.0)
                     .build();
 
             Visite visite2 = Visite.builder()
                     .entreprise(biotech)
                     .date(LocalDate.of(2026, 6, 10))
-                    .horaire("10:00 - 15:00")
-                    .lieu("45 Rue de la Science, 69001 Lyon")
-                    .description("Découverte des laboratoires de recherche et des procédés de fabrication")
+                    .horaire("08:30 - 13:30")
+                    .lieu("Sfax Technopark, Sfax")
+                    .description("Decouverte des systemes embarques et des projets IoT")
                     .statut(StatutVisite.PLANIFIEE)
                     .nombreParticipants(20)
-                    .transport("Train TGV")
-                    .pointDepart("Gare Part-Dieu - Lyon")
-                    .encadrants(List.of("Dr. Laurent Blanc"))
-                    .materiel(List.of("Blouses blanches", "Lunettes de protection", "Badges d'accès"))
-                    .coutEstime(680.0)
+                    .transport("Train Tunis-Sfax")
+                    .pointDepart("Gare de Tunis")
+                    .encadrant(encadrant2)
+                    .etudiants(List.of(etudiant4, etudiant5, etudiant6))
+                    .materiel(List.of("PC portable", "Badge", "Bloc notes"))
+                    .coutEstime(540.0)
                     .build();
 
-            visiteRepo.saveAll(List.of(visite1, visite2));
+                        List<Visite> savedVisites = visiteRepo.saveAll(List.of(visite1, visite2));
+
+                        for (Visite v : savedVisites) {
+                                mongoSyncService.upsert("VISITE", v.getId(), v);
+                        }
 
             // ===== ACTIVITES pour visite1 =====
             Activite act1 = Activite.builder()
@@ -168,12 +242,12 @@ public class GestionVisitesApplication {
                     .statut(Activite.StatutActivite.A_VENIR)
                     .build();
 
-            activiteRepo.saveAll(List.of(act1, act2, act3, act4));
+                        List<Activite> savedActivites = activiteRepo.saveAll(List.of(act1, act2, act3, act4));
 
             // ===== NOTIFICATIONS =====
             Notification notif1 = Notification.builder()
-                    .titre("Rappel : Visite TechnoIndustrie dans 7 jours")
-                    .message("N'oubliez pas de préparer vos EPI pour la visite du 15 mai 2026.")
+                    .titre("Rappel : Visite Mechatronic Tunisia")
+                    .message("Preparer vos badges visiteurs et confirmer la presence avant la visite.")
                     .type(Notification.TypeNotification.RAPPEL)
                     .destinataires(List.of(Role.ETUDIANT, Role.ENCADRANT))
                     .visite(visite1)
@@ -182,25 +256,33 @@ public class GestionVisitesApplication {
 
             Notification notif2 = Notification.builder()
                     .titre("Nouvelle entreprise partenaire")
-                    .message("GreenEnergy Solutions a soumis sa candidature pour devenir partenaire.")
+                    .message("Smart Code Tunis a soumis sa candidature pour devenir partenaire.")
                     .type(Notification.TypeNotification.ANNONCE)
                     .destinataires(List.of(Role.ADMIN))
                     .date(LocalDateTime.now())
                     .build();
 
-            notificationRepo.saveAll(List.of(notif1, notif2));
+                        List<Notification> savedNotifications = notificationRepo.saveAll(List.of(notif1, notif2));
+
+                        for (Notification n : savedNotifications) {
+                                mongoSyncService.upsert("NOTIFICATION", n.getId(), n);
+                        }
+
+                        for (CompteRendu cr : compteRenduRepository.findAll()) {
+                                mongoSyncService.upsert("COMPTE_RENDU", cr.getId(), cr);
+                        }
 
             // ===== RÉSUMÉ =====
             System.out.println("\n========================================");
             System.out.println("  ✅ Données de test chargées avec succès");
             System.out.println("========================================");
             System.out.println("  Comptes disponibles:");
-            System.out.println("  👤 Admin     : admin@ecole.fr     / admin123");
-            System.out.println("  👤 Encadrant : l.blanc@ecole.fr   / encadrant123");
-            System.out.println("  👤 Etudiant  : s.martin@ecole.fr  / etudiant123");
+            System.out.println("  👤 Admin     : admin@ecole.tn             / admin123");
+            System.out.println("  👤 Encadrant : amine.benali@ecole.tn      / encadrant123");
+            System.out.println("  👤 Etudiant  : salma.jlassi@ecole.tn      / etudiant123");
             System.out.println("----------------------------------------");
-            System.out.println("  🌐 API     : http://localhost:8081");
-            System.out.println("  🗄️  H2 DB  : http://localhost:8081/h2-console");
+            System.out.println("  🌐 API     : http://localhost:8083");
+            System.out.println("  🗄️  H2 DB  : http://localhost:8083/h2-console");
             System.out.println("  📋 Login   : POST /api/auth/login");
             System.out.println("========================================\n");
         };

@@ -22,6 +22,8 @@ import {
 } from '../components/ui/dialog';
 import { mockVisites } from '../data/mockData';
 import { useApp } from '../context/AppContext';
+import { visitesApi, VisiteResponse } from '../api/apiService';
+import { useApiData } from '../api/useApiData';
 import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert';
 
 interface InstantMessage {
@@ -33,10 +35,24 @@ interface InstantMessage {
 }
 
 export default function CommunicationInstantanee() {
-  const { role } = useApp();
-  const [selectedVisiteId, setSelectedVisiteId] = useState<string>(mockVisites[0]?.id || '');
+  const { role, useApi } = useApp();
+  const [selectedVisiteId, setSelectedVisiteId] = useState<string>('');
   const [isNewMessageOpen, setIsNewMessageOpen] = useState(false);
   const [messageType, setMessageType] = useState<'info' | 'changement' | 'urgence'>('info');
+
+  const { data: apiVisites } = useApiData(
+    visitesApi.getAll,
+    [] as VisiteResponse[],
+  );
+
+  const visites = useApi
+    ? apiVisites.map((v) => ({ id: String(v.id), entrepriseNom: v.entrepriseNom, date: v.date }))
+    : mockVisites.map((v) => ({ id: v.id, entrepriseNom: v.entreprise, date: v.date }));
+
+  // Set initial selected visite when visites load
+  if (!selectedVisiteId && visites.length > 0) {
+    setSelectedVisiteId(visites[0].id);
+  }
 
   // Mock instant messages
   const [messages] = useState<InstantMessage[]>([
@@ -70,7 +86,7 @@ export default function CommunicationInstantanee() {
     }
   ]);
 
-  const selectedVisite = mockVisites.find(v => v.id === selectedVisiteId);
+  const selectedVisite = visites.find(v => v.id === selectedVisiteId);
   
   const canSendMessages = role === 'admin' || role === 'encadrant';
 
@@ -131,9 +147,9 @@ export default function CommunicationInstantanee() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {mockVisites.map((visite) => (
+                {visites.map((visite) => (
                   <SelectItem key={visite.id} value={visite.id}>
-                    {visite.entreprise} - {visite.date}
+                    {visite.entrepriseNom} - {visite.date}
                   </SelectItem>
                 ))}
               </SelectContent>

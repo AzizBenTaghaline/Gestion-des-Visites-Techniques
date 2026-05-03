@@ -3,12 +3,17 @@ package com.ecole.gestionvisites.service;
 import com.ecole.gestionvisites.dto.request.VisiteRequest;
 import com.ecole.gestionvisites.dto.response.VisiteResponse;
 import com.ecole.gestionvisites.entity.Entreprise;
+import com.ecole.gestionvisites.entity.Utilisateur;
 import com.ecole.gestionvisites.entity.Visite;
+import com.ecole.gestionvisites.entity.enums.Role;
 import com.ecole.gestionvisites.entity.enums.StatutVisite;
 import com.ecole.gestionvisites.exception.ResourceNotFoundException;
 import com.ecole.gestionvisites.repository.EntrepriseRepository;
 import com.ecole.gestionvisites.repository.VisiteRepository;
+import com.ecole.gestionvisites.repository.UtilisateurRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,15 +23,44 @@ import java.util.stream.Collectors;
 @Service
 public class VisiteService {
 
+    private static final String ENTITY_TYPE = "VISITE";
+
     @Autowired
     private VisiteRepository visiteRepository;
 
     @Autowired
     private EntrepriseRepository entrepriseRepository;
 
+    @Autowired
+    private UtilisateurRepository utilisateurRepository;
+
+    @Autowired
+    private MongoSyncService mongoSyncService;
+
     public List<VisiteResponse> getAll() {
-        return visiteRepository.findAll()
-                .stream().map(this::toResponse).collect(Collectors.toList());
+        // Get the current user from the security context
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String currentUserEmail = auth.getName();
+        
+        Utilisateur currentUser = utilisateurRepository.findByEmail(currentUserEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Utilisateur non trouvé avec l'email: " + currentUserEmail));
+        
+        List<Visite> visites;
+        
+        // Filter based on role
+        if (currentUser.getRole() == Role.ADMIN) {
+            // Admin sees all visites
+            visites = visiteRepository.findAll();
+        } else if (currentUser.getRole() == Role.ENCADRANT) {
+            // Encadrant sees only their assigned visites
+            visites = visiteRepository.findByEncadrant(currentUser);
+        } else {
+            // Etudiant sees only their assigned visites
+            visites = visiteRepository.findByEtudiantsContaining(currentUser);
+        }
+        
+        return visites.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
     public VisiteResponse getById(Long id) {
@@ -34,13 +68,57 @@ public class VisiteService {
     }
 
     public List<VisiteResponse> getByStatut(StatutVisite statut) {
-        return visiteRepository.findByStatut(statut)
-                .stream().map(this::toResponse).collect(Collectors.toList());
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String currentUserEmail = auth.getName();
+        
+        Utilisateur currentUser = utilisateurRepository.findByEmail(currentUserEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Utilisateur non trouvé avec l'email: " + currentUserEmail));
+        
+        List<Visite> visites;
+        
+        if (currentUser.getRole() == Role.ADMIN) {
+            visites = visiteRepository.findByStatut(statut);
+        } else if (currentUser.getRole() == Role.ENCADRANT) {
+            visites = visiteRepository.findByEncadrant(currentUser)
+                    .stream()
+                    .filter(v -> v.getStatut() == statut)
+                    .collect(Collectors.toList());
+        } else {
+            visites = visiteRepository.findByEtudiantsContaining(currentUser)
+                    .stream()
+                    .filter(v -> v.getStatut() == statut)
+                    .collect(Collectors.toList());
+        }
+        
+        return visites.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
     public List<VisiteResponse> getUpcoming() {
-        return visiteRepository.findUpcomingVisites()
-                .stream().map(this::toResponse).collect(Collectors.toList());
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String currentUserEmail = auth.getName();
+        
+        Utilisateur currentUser = utilisateurRepository.findByEmail(currentUserEmail)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Utilisateur non trouvé avec l'email: " + currentUserEmail));
+        
+        List<Visite> visites;
+        
+        if (currentUser.getRole() == Role.ADMIN) {
+            visites = visiteRepository.findUpcomingVisites();
+        } else if (currentUser.getRole() == Role.ENCADRANT) {
+            visites = visiteRepository.findByEncadrant(currentUser)
+                    .stream()
+                    .filter(v -> v.getStatut() == StatutVisite.PLANIFIEE)
+                    .collect(Collectors.toList());
+        } else {
+            visites = visiteRepository.findByEtudiantsContaining(currentUser)
+                    .stream()
+                    .filter(v -> v.getStatut() == StatutVisite.PLANIFIEE)
+                    .collect(Collectors.toList());
+        }
+        
+        return visites.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
     public VisiteResponse create(VisiteRequest request) {
@@ -48,7 +126,7 @@ public class VisiteService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Entreprise non trouvée avec l'id: " + request.getEntrepriseId()));
 
-        Visite visite = Visite.builder()
+        Visite.VisiteBuilder visiteBuilder = Visite.builder()
                 .entreprise(entreprise)
                 .date(request.getDate())
                 .horaire(request.getHoraire())
@@ -57,13 +135,34 @@ public class VisiteService {
                 .nombreParticipants(request.getNombreParticipants())
                 .transport(request.getTransport())
                 .pointDepart(request.getPointDepart())
-                .encadrants(request.getEncadrants() != null ? request.getEncadrants() : new ArrayList<>())
-                .materiel(request.getMateriel() != null ? request.getMateriel() : new ArrayList<>())
-                .coutEstime(request.getCoutEstime())
-                .statut(StatutVisite.PLANIFIEE)
-                .build();
+            .materiel(request.getMateriel() != null ? request.getMateriel() : new ArrayList<>())
+            .coutEstime(request.getCoutEstime())
+            .statut(StatutVisite.PLANIFIEE);
 
-        return toResponse(visiteRepository.save(visite));
+        // set encadrant if provided
+        if (request.getEncadrantId() != null) {
+            Utilisateur encadrant = utilisateurRepository.findById(request.getEncadrantId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Encadrant non trouvé avec l'id: " + request.getEncadrantId()));
+            if (encadrant.getRole() != Role.ENCADRANT) {
+                throw new IllegalArgumentException("L'utilisateur sélectionné n'est pas un encadrant.");
+            }
+            visiteBuilder.encadrant(encadrant);
+        }
+
+        // set etudiants if provided
+        if (request.getEtudiantIds() != null && !request.getEtudiantIds().isEmpty()) {
+            List<Utilisateur> etudiants = utilisateurRepository.findAllById(request.getEtudiantIds())
+                    .stream()
+                    .filter(u -> u.getRole() == Role.ETUDIANT)
+                    .collect(Collectors.toList());
+            visiteBuilder.etudiants(etudiants);
+        }
+
+        Visite visite = visiteBuilder.build();
+        VisiteResponse response = toResponse(visiteRepository.save(visite));
+        mongoSyncService.upsert(ENTITY_TYPE, response.getId(), response);
+        return response;
     }
 
     public VisiteResponse update(Long id, VisiteRequest request) {
@@ -81,22 +180,42 @@ public class VisiteService {
         visite.setNombreParticipants(request.getNombreParticipants());
         visite.setTransport(request.getTransport());
         visite.setPointDepart(request.getPointDepart());
-        if (request.getEncadrants() != null) visite.setEncadrants(request.getEncadrants());
+        if (request.getEncadrantId() != null) {
+            Utilisateur encadrant = utilisateurRepository.findById(request.getEncadrantId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Encadrant non trouvé avec l'id: " + request.getEncadrantId()));
+            if (encadrant.getRole() != Role.ENCADRANT) {
+                throw new IllegalArgumentException("L'utilisateur sélectionné n'est pas un encadrant.");
+            }
+            visite.setEncadrant(encadrant);
+        }
+        if (request.getEtudiantIds() != null) {
+            List<Utilisateur> etudiants = utilisateurRepository.findAllById(request.getEtudiantIds())
+                    .stream()
+                    .filter(u -> u.getRole() == Role.ETUDIANT)
+                    .collect(Collectors.toList());
+            visite.setEtudiants(etudiants);
+        }
         if (request.getMateriel() != null) visite.setMateriel(request.getMateriel());
         visite.setCoutEstime(request.getCoutEstime());
 
-        return toResponse(visiteRepository.save(visite));
+        VisiteResponse response = toResponse(visiteRepository.save(visite));
+        mongoSyncService.upsert(ENTITY_TYPE, response.getId(), response);
+        return response;
     }
 
     public VisiteResponse changerStatut(Long id, StatutVisite statut) {
         Visite visite = findOrThrow(id);
         visite.setStatut(statut);
-        return toResponse(visiteRepository.save(visite));
+        VisiteResponse response = toResponse(visiteRepository.save(visite));
+        mongoSyncService.upsert(ENTITY_TYPE, response.getId(), response);
+        return response;
     }
 
     public void delete(Long id) {
         findOrThrow(id);
         visiteRepository.deleteById(id);
+        mongoSyncService.remove(ENTITY_TYPE, id);
     }
 
     private Visite findOrThrow(Long id) {
@@ -118,7 +237,10 @@ public class VisiteService {
                 .nombreParticipants(v.getNombreParticipants())
                 .transport(v.getTransport())
                 .pointDepart(v.getPointDepart())
-                .encadrants(v.getEncadrants())
+                .encadrantId(v.getEncadrant() != null ? v.getEncadrant().getId() : null)
+                .encadrantNom(v.getEncadrant() != null ? v.getEncadrant().getNom() + " " + v.getEncadrant().getPrenom() : null)
+                .etudiantIds(v.getEtudiants() != null ? v.getEtudiants().stream().map(com.ecole.gestionvisites.entity.Utilisateur::getId).collect(Collectors.toList()) : new ArrayList<>())
+                .etudiantNoms(v.getEtudiants() != null ? v.getEtudiants().stream().map(e -> e.getNom() + " " + e.getPrenom()).collect(Collectors.toList()) : new ArrayList<>())
                 .materiel(v.getMateriel())
                 .coutEstime(v.getCoutEstime())
                 .build();

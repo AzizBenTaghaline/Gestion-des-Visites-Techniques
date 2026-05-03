@@ -1,6 +1,7 @@
 package com.ecole.gestionvisites.entity;
 
 import com.ecole.gestionvisites.entity.enums.StatutEntreprise;
+import com.ecole.gestionvisites.entity.enums.Departement;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -21,8 +22,9 @@ public class Entreprise {
     @Column(nullable = false)
     private String nom;
 
-    @NotBlank(message = "Le secteur est obligatoire")
-    private String secteur;
+    @NotNull(message = "Le département est obligatoire")
+    @Enumerated(EnumType.STRING)
+    private Departement departement;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

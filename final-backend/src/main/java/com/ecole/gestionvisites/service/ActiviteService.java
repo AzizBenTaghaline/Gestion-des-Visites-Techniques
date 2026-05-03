@@ -60,7 +60,8 @@ public class ActiviteService {
         activite.setHeureDebut(request.getHeureDebut());
         activite.setHeureFin(request.getHeureFin());
         activite.setIntervenant(request.getIntervenant());
-        if (request.getStatut() != null) activite.setStatut(request.getStatut());
+        if (request.getStatut() != null)
+            activite.setStatut(request.getStatut());
         return toResponse(activiteRepository.save(activite));
     }
 

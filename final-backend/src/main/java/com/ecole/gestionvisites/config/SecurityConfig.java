@@ -53,6 +53,7 @@ public class SecurityConfig {
                     .requestMatchers("/api/comptes-rendus/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
                     .requestMatchers("/api/evaluations/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
                     .requestMatchers("/api/notifications/**").hasAnyRole("ADMIN", "ENCADRANT", "ETUDIANT")
+                        .requestMatchers("/api/personnes/**").hasAnyRole("ADMIN", "ENCADRANT")
                     .anyRequest().authenticated()
             )
             // ── H2 console (dev only) ─────────────────────────────────────────

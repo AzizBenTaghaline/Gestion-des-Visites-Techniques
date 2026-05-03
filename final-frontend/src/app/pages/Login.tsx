@@ -24,9 +24,9 @@ export default function Login() {
   };
 
   const demoAccounts = [
-    { label: 'Admin', email: 'admin@ecole.fr', password: 'admin123', color: 'bg-blue-50 border-blue-200' },
-    { label: 'Encadrant', email: 'l.blanc@ecole.fr', password: 'encadrant123', color: 'bg-green-50 border-green-200' },
-    { label: 'Étudiant', email: 's.martin@ecole.fr', password: 'etudiant123', color: 'bg-amber-50 border-amber-200' },
+    { label: 'Admin', email: 'admin@ecole.tn', password: 'admin123', color: 'bg-blue-50 border-blue-200' },
+    { label: 'Encadrant', email: 'amine.benali@ecole.tn', password: 'encadrant123', color: 'bg-green-50 border-green-200' },
+    { label: 'Étudiant', email: 'salma.jlassi@ecole.tn', password: 'etudiant123', color: 'bg-amber-50 border-amber-200' },
   ];
 
   return (

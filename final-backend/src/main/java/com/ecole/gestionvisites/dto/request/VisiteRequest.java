@@ -20,7 +20,8 @@ public class VisiteRequest {
     private int nombreParticipants;
     private String transport;
     private String pointDepart;
-    private List<String> encadrants;
+    private Long encadrantId;
+    private List<Long> etudiantIds;
     private List<String> materiel;
     private Double coutEstime;
 }
